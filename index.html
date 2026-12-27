@@ -1,164 +1,180 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Terminal-style Portfolio</title>
-  <style>
-    body {
-      background: #000;
-      color: #0f0;
-      font-family: 'Fira Mono', monospace, monospace;
-      margin: 0; padding: 20px;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      min-height: 100vh;
-    }
-    .terminal {
-      background: #111;
-      border-radius: 10px;
-      box-shadow: 0 0 15px #0f0;
-      padding: 20px;
-      width: 90%;
-      max-width: 700px;
-      min-height: 400px;
-      overflow-y: auto;
-      user-select: none;
-    }
-    .line {
-      display: flex;
-      align-items: center;
-      white-space: pre-wrap;
-      font-size: 1.1rem;
-    }
-    .prompt {
-      color: #0ff;
-      margin-right: 8px;
-      font-weight: bold;
-    }
-    .cursor {
-      display: inline-block;
-      background: #0f0;
-      width: 10px;
-      height: 20px;
-      margin-left: 3px;
-      animation: blink 1s steps(2, start) infinite;
-      vertical-align: bottom;
-    }
-    @keyframes blink {
-      0%, 50% { opacity: 1; }
-      50.1%, 100% { opacity: 0; }
-    }
-    .code-block {
-      background: #222;
-      border-radius: 6px;
-      padding: 12px;
-      margin: 15px 0;
-      font-size: 1rem;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      box-shadow: inset 0 0 5px #0f0;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anjal Dulal</title>
+<meta name="claude:search" content="Personal website and portfolio of Anjal Dulal, a database engineer and Linux kernel developer in Kathmandu. A woven Dhaka-style pattern made of 996 kernel commits sits behind the page, reacts to touch and rearranges on scroll into charts and a database query demo. Has light and dark themes, work history and contact links.">
+<meta name="description" content="Database engineer and Linux kernel developer in Kathmandu.">
+<meta property="og:title" content="Anjal Dulal">
+<meta property="og:description" content="Database engineer and Linux kernel developer in Kathmandu.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aeron-aeron.github.io/gitres/">
+<meta property="og:image" content="https://aeron-aeron.github.io/gitres/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+<a class="skip" href="#kernel">Skip to content</a>
+<canvas id="cloth" aria-hidden="true"></canvas>
+<a id="tip" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
 
-  <div class="terminal" id="terminal">
-    <!-- Typed lines will appear here -->
+<header class="top">
+  <nav aria-label="Main">
+    <a href="#kernel">Kernel</a>
+    <a href="#databases">Databases</a>
+    <a href="#work">Work</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <button type="button" id="theme" role="switch" aria-checked="false" aria-label="Dark mode"><span><i></i></span></button>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="hello">
+      <h1>Anjal Dulal</h1>
+      <div class="under">
+        <p class="lede">I’m a database engineer and Linux kernel developer in Kathmandu. I’ve tuned SQL Server for banking and HR systems, and I got Linux 6.6 running on a phone that shipped with 4.19.</p>
+        <p class="links"><a href="mailto:aeronrules2@gmail.com">Email</a> <a href="https://github.com/Aeron-Aeron">GitHub</a> <a href="https://www.linkedin.com/in/anjal-dulal">LinkedIn</a></p>
+      </div>
+    </div>
+    <div>
+      <div class="band" data-cloth="hero"></div>
+      <div class="key"><p>Each thread is one of my kernel commits. Touch one to read it.</p> <button type="button" id="reweave">Change the pattern</button></div>
+    </div>
   </div>
 
-  <script>
-    const terminal = document.getElementById('terminal');
+  <section id="kernel">
+    <div class="wrap">
+      <h2>It takes 996 commits to move a phone to a newer kernel</h2>
+      <p class="say">The Redmi Note 12 Pro 5G shipped with Linux 4.19. I’ve been moving it to 6.6, which means every chip in it needs a driver that the newer kernel understands. Here’s the same cloth, sorted by the part of the phone each commit is for.</p>
+      <ul class="rows">
+        <li>
+          <div>
+            <h3><span>Processor</span> <b>363</b></h3>
+            <p>A stock Android 6.6 kernel has never heard of the MT6877. Its clocks, power domains, frequency scaling, scheduler hooks and GPU driver all had to be brought across.</p>
+            <ul class="commits"><li><a href="https://github.com/RubyxLabs/android_kernel_xiaomi_mt6877/commit/1f4719db4bbc9b28723471b0199db6ce8dad0566">cpufreq_v2: Port MT6877 firmware CPU DVFS</a></li><li><a href="https://github.com/RubyxLabs/android_kernel_xiaomi_mt6877/commit/ff7f9e3272e48b5f9f1f28900bbf0ecb208e7dbb">sched: Let Ruby rotation boosts expire after load drops</a></li></ul>
+          </div>
+          <div class="bar" data-bar></div>
+        </li>
+        <li>
+          <div>
+            <h3><span>Power</span> <b>128</b></h3>
+            <p>Fast charging, the fuel gauge, and the regulators that feed every other part of the phone.</p>
+            <ul class="commits"><li><a href="https://github.com/RubyxLabs/android_kernel_xiaomi_mt6877/commit/8f18142efb71ce3e1c408d94adfd71a99707867a">power: supply: Restore Ruby charger detection</a></li><li><a href="https://github.com/RubyxLabs/android_kernel_xiaomi_mt6877/commit/dbbf1ae4cf812b85da6d4dfa69c66b0b479b0813">power: supply: stop charger polling after disconnect</a></li></ul>
+          </div>
+          <div class="bar" data-bar></div>
+        </li>
+        <li>
+          <div>
+            <h3><span>Radios</span> <b>87</b></h3>
+            <p>Wi-Fi, Bluetooth, GPS and the link to the modem. Each runs its own firmware, and the kernel has to agree with it about when to sleep.</p>
+            <ul class="commits"><li><a href="https://github.com/RubyxLabs/android_kernel_xiaomi_mt6877/commit/2ed5c529f3155f69d132d0e1f2d7a3548a75b87c">wlan: block suspend only while an AP or GO is active</a></li><li><a href="https://github.com/RubyxLabs/android_kernel_xiaomi_mt6877/commit/be1aa8ecec91d1793024db1d7a88e621b74e633e">wlan: enable IPv6 neighbour offload on SOC5</a></li></ul>
+          </div>
+          <div class="bar" data-bar></div>
+        </li>
+        <li>
+          <div>
+            <h3><span>Screen</span> <b>75</b></h3>
+            <p>Three different OLED panels are supported, and each needs its own driver, plus the display pipeline and touch.</p>
+            <ul class="commits"><li><a href="https://github.com/RubyxLabs/android_kernel_xiaomi_mt6877/commit/76d9fbf21fdb2ef3e3045c557a72911ba737556e">drm: mediatek: Port the Ruby display pipeline</a></li><li><a href="https://github.com/RubyxLabs/android_kernel_xiaomi_mt6877/commit/aac97d9c7ee3ca762af4e5c4183c1b27bc610632">input: xiaomi: expose tap gestures to the sensors HAL</a></li></ul>
+          </div>
+          <div class="bar" data-bar></div>
+        </li>
+        <li>
+          <div>
+            <h3><span>Cameras</span> <b>57</b></h3>
+            <p>Main, ultrawide, macro and selfie sensors, often from more than one supplier, with their lenses, flash and image processor.</p>
+            <ul class="commits"><li><a href="https://github.com/RubyxLabs/android_kernel_xiaomi_mt6877/commit/53466d7b5c5f28a073bf02096de049e878bd838d">imgsensor: Add the IMX766 Sunny camera sensor</a></li><li><a href="https://github.com/RubyxLabs/android_kernel_xiaomi_mt6877/commit/b3394afdf94203bd87d38a5fb5e9fd306430a309">flashlight: restore MT6360 torch strength control</a></li></ul>
+          </div>
+          <div class="bar" data-bar></div>
+        </li>
+        <li>
+          <div>
+            <h3><span>Sound</span> <b>30</b></h3>
+            <p>Speaker amplifiers, the audio signal processor, USB-C headsets, and the motor that makes it buzz.</p>
+            <ul class="commits"><li><a href="https://github.com/RubyxLabs/android_kernel_xiaomi_mt6877/commit/3157aa4393dec215570eaf04e967bb8e0139e137">ASoC: codecs: Add TFA98xx speaker amplifier support</a></li><li><a href="https://github.com/RubyxLabs/android_kernel_xiaomi_mt6877/commit/67a2d0c3836181d9c605e61e467dead55d572f71">adsp: handle missing clocks and failed clock enables</a></li></ul>
+          </div>
+          <div class="bar" data-bar></div>
+        </li>
+        <li>
+          <div>
+            <h3><span>Everything between</span> <b>256</b></h3>
+            <p>Device trees, build configuration, security firmware, USB, and the wiring that joins the rest together.</p>
+          </div>
+          <div class="bar" data-bar></div>
+        </li>
+      </ul>
+    </div>
+  </section>
 
-    const lines = [
-      "$ Hello, I am Aeron.",
-      "$ Welcome.",
-      "$ I just do few custom rom stuff for Redmi Note 12 Pro 5G.",
-      "$ I have two official roms that I maintain actively as:",
-      "  - Evolution X",
-      "  - The Pixel Project",
-      "",
-      "$ Here's a snippet of my JavaScript skills:",
-      "function greet(name) {",
-      "  return `Hello, ${name}!`;",
-      "}",
-      "console.log(greet('World'));",
-      "",
-      "$ Thank you for visiting!",
-    ];
+  <section id="databases">
+    <div class="wrap">
+      <h2>Now treat them as rows in a table</h2>
+      <p class="say">My day job has been making databases answer faster. A slow query is usually one that reads rows nobody asked for. Pick a part, then switch the index on.</p>
+      <div class="ask">
+        <div>
+          <pre><code>SELECT subject
+FROM commits
+WHERE part = <span id="name">'cameras'</span>;</code></pre>
+          <div id="parts" role="group" aria-label="Part of the phone"><button type="button" data-part="0" style="--c:var(--p0)" aria-pressed="false">Processor</button><button type="button" data-part="1" style="--c:var(--p1)" aria-pressed="false">Power</button><button type="button" data-part="2" style="--c:var(--p2)" aria-pressed="false">Radios</button><button type="button" data-part="3" style="--c:var(--p3)" aria-pressed="false">Screen</button><button type="button" data-part="4" style="--c:var(--p4)" aria-pressed="true">Cameras</button><button type="button" data-part="5" style="--c:var(--p5)" aria-pressed="false">Sound</button></div>
+          <button type="button" id="index" role="switch" aria-checked="false"><span></span>Index on part</button>
+          <p class="read"><strong id="rows">996</strong> rows read</p>
+          <p id="why" aria-live="polite">SQL Server can’t know where the matches are, so it reads all 996 rows to find 57.</p>
+        </div>
+        <div data-cloth="table"></div>
+      </div>
+    </div>
+  </section>
 
-    let currentLine = 0;
-    let charIndex = 0;
+  <section id="work">
+    <div class="wrap">
+      <h2>Work</h2>
+      <div class="list">
+        <article>
+          <div><h3>Channakya Software</h3><p class="when">Software Developer, databases<br>Jun 2025 to Oct 2026, Kathmandu</p></div>
+          <p>Designed and maintained production SQL Server schemas, stored procedures, functions and triggers for banking, attendance, shift-roster and leave modules. Tracked down slow queries through execution plans, index tuning and rewrites, and handled production deployments and live incidents.</p>
+        </article>
+        <article>
+          <div><h3>Rubyx Labs</h3><p class="when">Android and Linux systems developer<br>Feb 2025 to now, independent</p></div>
+          <p>I maintain the kernel, device trees, vendor trees and SELinux policy for the Redmi Note 12 Pro 5G family, and work through crash logs until the hardware behaves.</p>
+        </article>
+        <article>
+          <div><h3>Tribhuvan University</h3><p class="when">BSc in Computer Science and IT<br>Apr 2021 to Oct 2025, Texas International College</p></div>
+          <p>Database systems, operating systems, algorithms, data mining and artificial intelligence.</p>
+        </article>
+      </div>
 
-    function typeLine() {
-      if (currentLine >= lines.length) return;
+      <h2 class="small">What I maintain now</h2>
+      <div class="list">
+        <article><h3><a href="https://github.com/RubyxLabs/android_kernel_xiaomi_mt6877">Linux 6.6 for MT6877</a></h3><p>The kernel this page is made of.</p></article>
+        <article><h3><a href="https://github.com/RubyxLabs/android_device_xiaomi_rubyx">Rubyx device tree</a></h3><p>Everything else Android needs to know about the phone: audio, power, sensors, Dolby settings and security policy.</p></article>
+        <article><h3><a href="https://github.com/Aeron-Aeron/official_devices_infinity">Project Infinity X for Rubyx</a></h3><p>I’m the official maintainer. The 1 November 2026 build moved to 6.6.143, so other people carry this kernel around too.</p></article>
+      </div>
 
-      // Create a new line element if it's the first char of line
-      if (charIndex === 0) {
-        const lineEl = document.createElement('div');
-        lineEl.classList.add('line');
+      <h2 class="small">What I work with</h2>
+      <dl class="list short">
+        <div><dt>Databases</dt><dd>SQL Server, T-SQL, schema design, stored procedures, query and index tuning</dd></div>
+        <div><dt>Systems</dt><dd>ARM64 Linux kernel, device tree, eBPF, SELinux policy, AOSP and LineageOS</dd></div>
+        <div><dt>Tools</dt><dd>Python, Git, Docker, Linux command line, kernel tracing and crash analysis</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
 
-        if (lines[currentLine].startsWith('$')) {
-          const promptSpan = document.createElement('span');
-          promptSpan.classList.add('prompt');
-          promptSpan.textContent = '$';
-          lineEl.appendChild(promptSpan);
+<footer id="contact">
+  <div class="wrap">
+    <h2>Slow query? Board that won’t boot?</h2>
+    <a class="mail" href="mailto:aeronrules2@gmail.com">aeronrules2@gmail.com</a>
+    <p class="links"><a href="https://github.com/Aeron-Aeron">GitHub</a> <a href="https://www.linkedin.com/in/anjal-dulal">LinkedIn</a> <a href="https://github.com/RubyxLabs">Rubyx Labs</a></p>
+    <p class="note">The pattern borrows from Dhaka, the handwoven cloth of Nepal. Commits come from the kernel’s git log as of December 2026, sorted by subject line.</p>
+  </div>
+  <div class="end" data-cloth="end"></div>
+</footer>
 
-          // Text span for the line text after prompt
-          const textSpan = document.createElement('span');
-          lineEl.appendChild(textSpan);
-        } else {
-          // For code lines or normal text without prompt
-          const textSpan = document.createElement('span');
-          lineEl.appendChild(textSpan);
-        }
-        terminal.appendChild(lineEl);
-      }
-
-      const lineEl = terminal.children[terminal.children.length - 1];
-      const textSpan = lineEl.querySelector('span:last-child');
-      const fullText = lines[currentLine].startsWith('$') ? lines[currentLine].slice(2) : lines[currentLine];
-
-      if (charIndex < fullText.length) {
-        textSpan.textContent += fullText.charAt(charIndex);
-        charIndex++;
-        setTimeout(typeLine, 50);
-      } else {
-        // Finished typing this line, add cursor blink to last char then move on
-        charIndex = 0;
-        currentLine++;
-
-        // Scroll down
-        terminal.scrollTop = terminal.scrollHeight;
-
-        // After typing line, if the line is code snippet start or finish, handle code block styling
-        // For demo simplicity, let's highlight the code block lines as a block after typing
-        // We'll create a code block for the JS snippet lines (lines 7 to 11)
-
-        if (currentLine === 7) {
-          // Start of code block - wrap last lines typed
-          const codeBlock = document.createElement('div');
-          codeBlock.classList.add('code-block');
-          terminal.appendChild(codeBlock);
-        } else if (currentLine > 7 && currentLine <= 11) {
-          // Append these lines inside the code block
-          const codeBlock = terminal.querySelector('.code-block');
-          const codeLine = terminal.children[terminal.children.length - 2]; // line before last (code lines are appended as normal lines)
-          if (codeLine) {
-            codeBlock.textContent += codeLine.textContent + '\n';
-            terminal.removeChild(codeLine);
-          }
-        } else if (currentLine === 12) {
-          // Finished code block typing
-        }
-
-        setTimeout(typeLine, 300);
-      }
-    }
-
-    typeLine();
-  </script>
-
+<script type="module" src="js/query.js"></script>
 </body>
 </html>
