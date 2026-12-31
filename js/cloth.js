@@ -114,12 +114,11 @@ function frame(now) {
   let best = 1e9;
   for (let i = 0; i < N; i++) {
     let x = S[0].x[i], y = S[0].y[i] - sy, s = S[0].s[i], turn = 0, inTable = 0, air = 0;
-    // A thread leaves while its next place is still below the window, and has
-    // landed by the time that place is properly in view.
+    // A thread stays where it is until its next place comes into view, then goes there.
     for (let k = 1; k < 4; k++) {
       const ty = S[k].y[i] - sy;
       // The last weave has nothing below it, so it goes by the scroll that is left.
-      const t0 = k < 3 ? clamp((H * (1.27 + late[i] * 0.08) - ty) / (H * 0.4)) : clamp((1 - left / (H * 0.6)) * 1.6 - late[i] * 0.4);
+      const t0 = k < 3 ? clamp((H * (1.04 + late[i] * 0.08) - ty) / (H * 0.27)) : clamp((1 - left / (H * 0.5)) * 1.6 - late[i] * 0.4);
       if (!t0) break;
       const t = calm.matches ? 1 : ease(t0), yy = Math.max(y, -H * 0.25);
       x += (S[k].x[i] - x) * t + Math.sin(t * Math.PI) * (late[i] - 0.5) * W * 0.12;
@@ -127,7 +126,7 @@ function frame(now) {
       s += (S[k].s[i] - s) * t;
       turn += Math.sin(t * Math.PI) * (late[i] - 0.5) * 5;
       // Faint while in the air, so the words underneath stay readable.
-      air = Math.sqrt(Math.sin(t * Math.PI)) * 0.66;
+      air = Math.sqrt(Math.sin(t * Math.PI)) * (k === 1 ? 0.62 : 0.8);
       inTable = k === 2 ? t : k === 3 ? inTable * (1 - t) : 0;
     }
     if (intro < 1) {
