@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anjal Dulal</title>
-<meta name="claude:search" content="Personal website and portfolio of Anjal Dulal, a database engineer and Linux kernel developer in Kathmandu. A woven Dhaka-style pattern made of 996 kernel commits sits behind the page, reacts to touch and rearranges on scroll into charts and a database query demo. Has light and dark themes, work history and contact links.">
+<meta name="claude:search" content="Personal website and portfolio of Anjal Dulal, a database engineer and Linux kernel developer in Kathmandu. A woven Dhaka-style pattern made of 996 kernel commits sits behind the page, reacts to touch and travels down the page as you scroll, settling into charts and a database query demo. Has light and dark themes, work history and contact links.">
 <meta name="description" content="Database engineer and Linux kernel developer in Kathmandu.">
 <meta property="og:title" content="Anjal Dulal">
 <meta property="og:description" content="Database engineer and Linux kernel developer in Kathmandu.">
@@ -19,7 +19,7 @@
 </head>
 <body>
 <a class="skip" href="#kernel">Skip to content</a>
-<canvas id="cloth" aria-hidden="true"></canvas>
+<div class="loom" aria-hidden="true"><canvas id="cloth"></canvas></div>
 <a id="tip" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
 
 <header class="top">
@@ -37,13 +37,13 @@
     <div class="hello">
       <h1>Anjal Dulal</h1>
       <div class="under">
-        <p class="lede">I’m a database engineer and Linux kernel developer in Kathmandu. I’ve tuned SQL Server for banking and HR systems, and I got Linux 6.6 running on a phone that shipped with 4.19.</p>
+        <p class="lede">I’m a database engineer in Kathmandu. I design and build SQL Server databases, from the first table to the last stored procedure, and make sure they stay fast. On the side, I work on Android and the Linux kernel.</p>
         <p class="links"><a href="mailto:aeronrules2@gmail.com">Email</a> <a href="https://github.com/Aeron-Aeron">GitHub</a> <a href="https://www.linkedin.com/in/anjal-dulal">LinkedIn</a></p>
       </div>
     </div>
     <div>
       <div class="band" data-cloth="hero"></div>
-      <div class="key"><p>Each thread is one of my kernel commits. Touch one to read it.</p> <button type="button" id="reweave">Change the pattern</button></div>
+      <div class="key"><p>Each thread is one of my kernel commits. Touch one to read it.</p></div>
     </div>
   </div>
 

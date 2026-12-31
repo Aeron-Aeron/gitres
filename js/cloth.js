@@ -1,5 +1,6 @@
 // One cloth, 996 threads. Each thread is a commit. The canvas sits behind the
-// page and the threads move between the places marked with data-cloth.
+// page and the threads travel between the places marked with data-cloth and
+// data-bar as you scroll, see-through until they land.
 import commits from './commits.js';
 
 const KERNEL = 'https://github.com/RubyxLabs/android_kernel_xiaomi_mt6877/commit/';
@@ -25,12 +26,10 @@ let dark = root.dataset.theme === 'dark' ? 1 : 0;
 // are ranked by that, and parts take their places from the middle outwards, so
 // the amount of each colour is always the true share of commits.
 const tri = (x, p) => Math.abs(((x % p) + p) % p - p / 2);
-const PATTERNS = [
-  (x, y, h) => tri(x, 18) * -1 + 9 + Math.abs(y - h / 2) * 1.05,
-  (x, y, h) => tri(y + tri(x, 14), 12) * 2 + (tri(x, 14) < 1 ? -3 : 0),
-  (x, y, h) => Math.min(9 - tri(x, 20) + Math.abs(y - h / 2) * 0.9, 3.2 + tri(x, 10) * 0.9 + Math.min(y, h - y) * 1.9),
-  (x, y, h) => Math.max(tri(x, 16), Math.abs(y - h / 2)) % 5 * 2 + tri(x, 16) * 0.35,
-];
+const PATTERNS = {
+  0: (x, y, h) => 9 - tri(x, 18) + Math.abs(y - h / 2) * 1.05,
+  2: (x, y, h) => Math.min(9 - tri(x, 20) + Math.abs(y - h / 2) * 0.9, 3.2 + tri(x, 10) * 0.9 + Math.min(y, h - y) * 1.9),
+};
 const RANK = [5, 4, 3, 2, 1, 0, 6]; // smallest part sits in the middle
 const byPart = Array.from({ length: PARTS }, (_, p) => commits.flatMap((k, i) => (k[1] === p ? [i] : [])));
 
@@ -51,8 +50,10 @@ function weave(which, w, h) {
 // ---------- layout ----------
 // Every stage gives each thread an x, a y and a size, in page coordinates.
 const S = ['hero', 'parts', 'table', 'end'].map(() => ({ x: new Float32Array(N), y: new Float32Array(N), s: new Float32Array(N) }));
-let W = 0, H = 0, pattern = 0;
-const from = { x: new Float32Array(N), y: new Float32Array(N), t: 1 };
+// The canvas is taller than the window by M at each end and is placed on the page,
+// so threads that have landed scroll together with the text beside them.
+const M = 200;
+let W = 0, H = 0;
 const box = (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top + scrollY, w: r.width, h: r.height }; };
 
 function put(stage, which, el) {
@@ -61,7 +62,7 @@ function put(stage, which, el) {
   v.at.forEach(([x, y], i) => { stage.x[i] = b.x + (x + 0.5) * v.size; stage.y[i] = top + (y + 0.5) * v.size; stage.s[i] = v.size; });
 }
 function layout() {
-  W = innerWidth; H = innerHeight;
+  W = root.clientWidth; H = innerHeight;
   // Bars: one size of thread for all of them, so lengths can be compared.
   const bw = bars[0].clientWidth, unit = bw / Math.max(24, Math.round(bw / 15));
   const cols = Math.round(bw / unit);
@@ -70,18 +71,18 @@ function layout() {
   const tb = spots.table, tw = tb.clientWidth, tc = Math.max(28, Math.round(tw / 19.5)), tu = tw / tc;
   tb.style.height = `${Math.ceil(N / tc) * tu}px`;
 
-  put(S[0], pattern, spots.hero);
+  put(S[0], 0, spots.hero);
   bars.forEach((e, p) => {
     const b = box(e);
     byPart[p].forEach((i, n) => { S[1].x[i] = b.x + (n % cols + 0.5) * unit; S[1].y[i] = b.y + (Math.floor(n / cols) + 0.5) * unit; S[1].s[i] = unit; });
   });
   const b = box(tb);
   for (let i = 0; i < N; i++) { S[2].x[i] = b.x + (i % tc + 0.5) * tu; S[2].y[i] = b.y + (Math.floor(i / tc) + 0.5) * tu; S[2].s[i] = tu; }
-  put(S[3], (pattern + 2) % PATTERNS.length, spots.end);
+  put(S[3], 2, spots.end);
 
-  const dpr = Math.min(devicePixelRatio, 2);
-  if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
-  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const dpr = Math.min(devicePixelRatio, 2), w = Math.round(W * dpr), h = Math.round((H + M * 2) * dpr);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  canvas.style.height = `${H + M * 2}px`;
   wake();
 }
 
@@ -101,27 +102,24 @@ function frame(now) {
   const dt = Math.min((now - last) / 16.7 || 1, 3); last = now;
   let busy = false;
   if (intro < 1) { intro = Math.min(1, intro + dt / 85); busy = true; }
-  if (from.t < 1) { from.t = calm.matches ? 1 : Math.min(1, from.t + dt / 70); busy = true; }
   const want = root.dataset.theme === 'dark' ? 1 : 0;
   if (dark !== want) { dark = calm.matches ? want : clamp(dark + Math.sign(want - dark) * dt / 27); busy = true; }
   const dk = ease(dark), sy = scrollY, left = root.scrollHeight - H - sy;
   const col = L.map((a, p) => a.map((v, j) => Math.round(v + (D[p][j] - v) * dk)).join());
-  c.clearRect(0, 0, W, H);
+  canvas.style.transform = `translateY(${sy - M}px)`;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, canvas.width, canvas.height);
 
   hover = -1;
   let best = 1e9;
   for (let i = 0; i < N; i++) {
     let x = S[0].x[i], y = S[0].y[i] - sy, s = S[0].s[i], turn = 0, inTable = 0, air = 0;
-    if (from.t < 1) {
-      const t = ease(clamp(from.t * 1.5 - late[i] * 0.5));
-      x = from.x[i] + (x - from.x[i]) * t; y = from.y[i] - sy + (S[0].y[i] - from.y[i]) * t;
-      turn += Math.sin(t * Math.PI) * 0.8;
-    }
-    // A thread leaves for its next place as that place scrolls into view.
+    // A thread leaves while its next place is still below the window, and has
+    // landed by the time that place is properly in view.
     for (let k = 1; k < 4; k++) {
       const ty = S[k].y[i] - sy;
       // The last weave has nothing below it, so it goes by the scroll that is left.
-      const t0 = k < 3 ? clamp((H * (1.02 + late[i] * 0.16) - ty) / (H * 0.36)) : clamp((1 - left / (H * 0.55)) * 1.45 - late[i] * 0.4);
+      const t0 = k < 3 ? clamp((H * (1.27 + late[i] * 0.08) - ty) / (H * 0.4)) : clamp((1 - left / (H * 0.6)) * 1.6 - late[i] * 0.4);
       if (!t0) break;
       const t = calm.matches ? 1 : ease(t0), yy = Math.max(y, -H * 0.25);
       x += (S[k].x[i] - x) * t + Math.sin(t * Math.PI) * (late[i] - 0.5) * W * 0.12;
@@ -129,7 +127,7 @@ function frame(now) {
       s += (S[k].s[i] - s) * t;
       turn += Math.sin(t * Math.PI) * (late[i] - 0.5) * 5;
       // Faint while in the air, so the words underneath stay readable.
-      air = Math.sqrt(Math.sin(t * Math.PI)) * (k === 1 ? 0.62 : 0.8);
+      air = Math.sqrt(Math.sin(t * Math.PI)) * 0.66;
       inTable = k === 2 ? t : k === 3 ? inTable * (1 - t) : 0;
     }
     if (intro < 1) {
@@ -151,7 +149,7 @@ function frame(now) {
 
     const gap = lit[i] + (litTo[i] - lit[i]) * (calm.matches ? 1 : Math.min(1, 0.22 * dt));
     if (Math.abs(gap - litTo[i]) > 0.004) { lit[i] = gap; busy = true; } else lit[i] = litTo[i];
-    if (y < -s * 2 || y > H + s * 2) continue;
+    if (y < -M - s || y > H + M + s) continue;
     draw(i, x + dx[i], y + dy[i], s, turn + (dx[i] + dy[i]) * 0.012, col[commits[i][1]], (1 + (lit[i] - 1) * inTable) * (1 - air));
   }
   ptr.vx *= 0.7; ptr.vy *= 0.7;
@@ -166,7 +164,7 @@ function draw(i, x, y, s, turn, color, alpha) {
   c.globalAlpha = alpha;
   c.fillStyle = `rgb(${color})`;
   const cs = Math.cos(turn), sn = Math.sin(turn), dpr = canvas.width / W;
-  c.setTransform(dpr * cs, dpr * sn, -dpr * sn, dpr * cs, dpr * x, dpr * y);
+  c.setTransform(dpr * cs, dpr * sn, -dpr * sn, dpr * cs, dpr * x, dpr * (y + M));
   const g = Math.max(0.8, s * 0.09), a = s - g;
   if (s < 11) c.fillRect(-a / 2, -a / 2, a, a);
   else {
@@ -176,8 +174,6 @@ function draw(i, x, y, s, turn, color, alpha) {
       if (weft(i)) c.fillRect(-a / 2, o, a, w); else c.fillRect(o, -a / 2, w, a);
     }
   }
-  c.globalAlpha = 1;
-  c.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 const weft = (i) => commits[i][1] % 2 === 0;
 export const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
@@ -212,12 +208,6 @@ addEventListener('click', (e) => {
     if (q < 130) { vx[i] += ax / q * (1 - q / 130) * 7; vy[i] += ay / q * (1 - q / 130) * 7; }
   }
   wake();
-});
-
-document.querySelector('#reweave').addEventListener('click', () => {
-  from.x.set(S[0].x); from.y.set(S[0].y); from.t = 0;
-  pattern = (pattern + 1) % PATTERNS.length;
-  layout();
 });
 
 addEventListener('scroll', () => { pinned = -1; ptr.over = false; wake(); }, { passive: true });
